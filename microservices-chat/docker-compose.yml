@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    ports:
+      - "27017:27017"
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "3001:3001"
+      - "50051:50051"
+    env_file:
+      - ./auth-service/.env
+    depends_on:
+      - mongo
+
+  chat-service:
+    build: ./chat-service
+    container_name: chat-service
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./chat-service/.env
+    depends_on:
+      - auth-service
+      - mongo
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - auth-service
+      - chat-service
